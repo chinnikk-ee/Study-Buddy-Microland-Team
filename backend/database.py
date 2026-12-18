@@ -2,6 +2,7 @@
 
 import os
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +42,7 @@ def get_quiz(quiz_id: str) -> dict | None:
     if not path.is_file():
         return None
     try:
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db:
             row = db.execute("SELECT note_id, questions_json FROM quizzes WHERE id = ?", (str(quiz_id),)).fetchone()
             return {"note_id": row[0], "questions": json.loads(row[1])} if row else None
     except sqlite3.Error as exc:

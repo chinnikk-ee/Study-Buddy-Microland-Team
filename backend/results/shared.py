@@ -31,10 +31,17 @@ def _from_database(name, item_id):
     function = getattr(database, name, None)
     if function is None:
         raise ResultsError(503, f"Not connected yet: backend/database.py needs {name}().")
-    return function(item_id)
+    try:
+        return function(item_id)
+    except database.StorageUnavailable as exc:
+        raise ResultsError(503, str(exc)) from exc
 
 
 def get_note(note_id):
+    # Quiz and Study also accept the supplied samples without a notes table.
+    from backend.routes.study import SAMPLES, _load_note
+    if note_id in SAMPLES:
+        return _load_note(note_id)
     return _from_database("get_note", note_id)
 
 
