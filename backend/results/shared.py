@@ -43,14 +43,14 @@ def get_quiz(quiz_id):
 
 
 def model_name():
-    return os.getenv("GEMINI_MODEL") or "gemini-3.8-flash"
+    return os.getenv("LLM_MODEL") or "gemini-3.8-flash"
 
 
 def call_llm(prompt):
     """Send the prompt to Gemini and return its text. The key stays on the server."""
-    key = os.getenv("GEMINI_API_KEY")
+    key = os.getenv("LLM_API_KEY")
     if not key:
-        raise ResultsError(503, "The AI key is missing. Add GEMINI_API_KEY to .env and restart.")
+        raise ResultsError(503, "The AI key is missing. Add LLM_API_KEY to .env and restart.")
     request = urllib.request.Request(
         f"{GEMINI_URL}/v1beta/models/{model_name()}:generateContent",
         data=json.dumps({
@@ -70,7 +70,7 @@ def call_llm(prompt):
         if error.code == 429:
             raise ResultsError(429, "The AI limit is used up. Wait a minute, then try again.")
         if "API key" in reason:
-            raise ResultsError(502, "The AI key was rejected. Check GEMINI_API_KEY in .env.")
+            raise ResultsError(502, "The AI key was rejected. Check LLM_API_KEY in .env.")
         raise ResultsError(502, "The AI service had a problem. Try again.")
     except TimeoutError:
         raise ResultsError(504, "The AI took too long to reply. Try again.")
