@@ -1,5 +1,11 @@
 # StudyBuddy - Team Starter
 
+## Current integration preview
+
+This preview connects the Study screen, quiz generation and results through a shared sample-note selector. From the repository root, start the FastAPI server with `python -m uvicorn backend.main:app --reload --port 8000`. In a second terminal run `cd frontend` then `npm run dev`, and open http://127.0.0.1:5173. Install backend dependencies from `backend/requirements.txt` first and configure the root `.env` from `.env.example` with an OpenAI-compatible LLM endpoint, model and API key.
+
+The Notes upload/delete screen and Progress dashboard are not yet integrated. The layout can select supplied sample notes. Study, quiz and results require live API access for generation. Review generated questions against their source notes; validation cannot guarantee factual accuracy. The team still needs to complete the full demo and final submission requirements.
+
 Minimal repository based on [the supplied architecture](ARCHITECTURE.md).
 Krishna's Study module includes standalone frontend tooling and shared helpers.
 Anamika's Results module is also present; Notes, Quiz and Progress remain placeholders
