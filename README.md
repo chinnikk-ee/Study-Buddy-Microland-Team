@@ -1,8 +1,10 @@
 # StudyBuddy - Team Starter
 
 Minimal repository based on [the supplied architecture](ARCHITECTURE.md).
-Only project wiring, module placeholders, sample notes and team documentation
-are included. Each member adds and commits their own implementation.
+Krishna's Study module includes standalone frontend tooling and shared helpers.
+Anamika's Results module is also present; Notes, Quiz and Progress remain placeholders
+on this branch. Cross-module integration is still in progress.
+Each member adds and commits their own implementation.
 
 ## Ownership
 
@@ -38,14 +40,37 @@ Copy-Item .env.example .env
 
 On macOS/Linux, use .venv/bin/python and `cp .env.example .env` instead.
 Check http://127.0.0.1:8000/api/health and http://127.0.0.1:8000/docs.
-Only the health endpoint is implemented; feature endpoints remain to be added.
-The root .env loads at startup. Database and LLM settings are placeholders until
-their shared helpers are implemented. No working provider or model is configured.
+The Study endpoints are implemented alongside the health endpoint. Configure
+LLM_BASE_URL, LLM_MODEL and LLM_API_KEY in the root .env, then restart the backend.
+Use an OpenAI-compatible Chat Completions provider with JSON-mode support.
+No API key or model is preconfigured; live generation requires your credentials.
+Create .env only once so you do not overwrite existing local settings.
 
-The frontend framework is still a team decision; see [frontend setup](frontend/README.md).
-Port 5173 is reserved for it, and backend CORS permits localhost and 127.0.0.1
-on that port. SQLite needs no separate server. Its persistence layer is still TODO.
-The three existing sample notes are included in data/; Santosh implements loading.
+In a second terminal, run the standalone JavaScript Study screen:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:5173. Use Node.js 24+, 22.13+, or 20.19+ within those
+major versions. There are no frontend runtime packages; jsdom is used for tests.
+See [frontend setup](frontend/README.md) and [Study integration](backend/STUDY_INTEGRATION.md).
+The Study screen supports all three supplied sample notes immediately. Saved
+notes use the read-only database.get_note interface; Santosh still implements
+SQLite initialization, note uploads/CRUD and the Notes Library screen.
+
+Verification:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s backend/tests -v
+cd frontend
+npm test
+```
+
+Tests simulate AI responses. Configure a real provider and perform a manual
+quality review before treating the module as demo-ready.
 
 ## Add your module
 
@@ -79,11 +104,16 @@ completed project into this repository.
 
 ## Status and integration checklist
 
-Completed: starter app wiring, health endpoint, separate router placeholders,
-frontend ownership folders, sample note files and contribution instructions.
+Implemented: Study generation, typed response validation, source-excerpt
+checks, shared provider calls with bounded retries/fallback, summary/concepts UI,
+flip cards, navigation, understood tracking, sample-note selection, frontend
+runner and automated tests. Results code is also present from the team main branch;
+its shared storage, quiz and frontend integration still needs coordination.
 
-Not implemented: all five screens and feature APIs, SQLite persistence, validation
-schemas, LLM calls, scoring, charting and frontend tooling.
+Still pending: Notes CRUD/storage initialization, Quiz, Progress and shared app
+navigation. Results includes attempt storage, but the full quiz-to-results flow
+and shared database configuration remain to be integrated. Generated study sets and
+understood tracking are session-only. Live provider verification remains pending.
 
 - Agree on framework, shared-file owners, upload format and API payloads.
 - Agree on quiz storage, timer duration/expiry and weak-topic calculation.

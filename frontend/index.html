@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#183d37">
+    <title>Study View | StudyBuddy</title>
+    <link rel="stylesheet" href="/src/study/study.css">
+  </head>
+  <body>
+    <div id="study-root"></div>
+    <script type="module">
+      import { mountStudyView } from '/src/study/study.js';
+      mountStudyView(document.querySelector('#study-root'), {
+        noteId: new URLSearchParams(location.search).get('note_id') || '',
+      });
+    </script>
+  </body>
+</html>
