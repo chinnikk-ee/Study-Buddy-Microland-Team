@@ -1,22 +1,71 @@
 # Frontend workspace
 
-Use Node.js for frontend tooling. The architecture leaves the framework open;
-React with Vite is an option. Agree on it before adding package.json, a lockfile,
-the entry point and shared navigation. There is no frontend run command yet.
+Krishna's Study View is a standalone JavaScript component. It runs without a
+frontend framework and can be mounted inside the team's future application.
 
-Each member copies or builds their screen inside their own src folder:
+## Run
 
-| Folder | Owner | Screen |
+Use Node.js 24+, 22.13+, or 20.19+ within those major versions. Start the FastAPI
+backend on port 8000, then from this folder run:
+
+```bash
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:5173. The local development server serves only frontend
+assets; it is not a production hosting setup. No build step is needed. npm ci
+installs jsdom for DOM tests; the screen has no runtime npm dependencies.
+
+Choose a supplied sample, then select Build my study set. You need a configured
+backend API key/model for generation. No mock content is presented as live AI.
+
+## Integrate with Notes
+
+Import the component and include src/study/study.css once:
+
+```javascript
+import { mountStudyView } from './src/study/study.js';
+const view = mountStudyView(container, {
+  noteId: selectedNote.id,
+  apiBase: 'http://127.0.0.1:8000',
+});
+// When the student chooses another note:
+view.setNote(anotherNote.id, anotherNote.title);
+// When leaving/unmounting this screen:
+view.destroy();
+```
+
+The standalone entry also accepts `?note_id=<encoded-saved-note-id>`. The
+backend resolves that ID through the shared SQLite read interface. Until Notes
+is implemented, use the three read-only samples. Sample IDs start with `sample:`;
+reserve that prefix rather than assigning it to saved notes.
+
+Only note IDs are sent to the generation endpoint. Never include API keys in
+frontend files or frontend environment variables. Results are rendered as plain
+text. Switching notes cancels the pending request and discards stale responses.
+A 110-second frontend timeout bounds waiting for backend retries/fallback.
+Generation and understood counts are session-only and reset on reload.
+
+## Ownership
+
+| Folder | Owner | Status |
 | --- | --- | --- |
-| src/notes/ | Santosh | Notes Library and selected note |
-| src/study/ | Krishna | Summary, concepts and flashcards |
-| src/quiz/ | Ranjeet | Quiz setup, questions and timer |
-| src/results/ | Anamika | Score, answers and topic breakdown |
-| src/progress/ | Rushikesh | History, trends and weak topics |
+| src/notes/ | Santosh | Placeholder |
+| src/study/ | Krishna | Implemented |
+| src/quiz/ | Ranjeet | Placeholder |
+| src/results/ | Anamika | Component present; shared app integration pending |
+| src/progress/ | Rushikesh | Placeholder |
 
-Use port 5173 for local frontend development to match backend CORS. The backend
-runs at http://127.0.0.1:8000. All data and LLM calls go through the backend.
-Do not add API keys to frontend environment variables or source files.
+Coordinate shared navigation, selected-note state and entry-point changes before
+integrating other modules. The development frontend port matches backend CORS.
 
-Choose one owner for shared navigation, selected-note state and API utilities.
-Coordinate shared changes before editing another member's files.
+## Tests
+
+```bash
+npm test
+```
+
+Node tests cover state transitions, cancellation, validation, API errors and
+rendered DOM controls. They do not replace a visual browser review or live LLM
+quality check. See ../backend/STUDY_INTEGRATION.md for the complete API contract.
